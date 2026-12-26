@@ -70,3 +70,7 @@ As amostras de coro vêm do soundfont **FluidR3_GM** (Frank Wen), convertidas pa
 - O compasso usa a semínima como tempo (2/4 a 7/4); não há compassos compostos tipo 6/8.
 - A grade vai de Dó1 a Dó6 e a peça tem no máximo 256 compassos.
 - A exportação MIDI não traz letra nem dinâmica.
+
+## Modo leve e offline
+- **Modo leve ⚡**: liga sozinho em celular fraco (memória ≤ 2 GB ou ≤ 4 núcleos), pelo botão ⚡ no topo ou com `?lite=1` no endereço (`?lite=0` desliga naquela visita). Desliga animações/sombras/`backdrop-filter`, tira a reverberação ao vivo, anima o cursor a ~30 quadros/s, carrega as amostras só ao tocar e exporta PNG com escala ≤ 1,5. A exportação WAV mantém a reverberação escolhida.
+- **Offline**: sem CDN e sem samples externos — as vozes estão em `coral-voices.bin` no próprio app, guardado em cache separado que **não é apagado nas atualizações** (não baixa os ~3 MB de novo). Por isso não há botão de baixar áudios.

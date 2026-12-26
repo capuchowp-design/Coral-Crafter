@@ -24,6 +24,19 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png">
 
+<script>
+/* Modo leve (padrão Piano): automático em aparelho fraco, botão ⚡ ou ?lite=1 */
+window.LITE=(function(){try{
+  var q=new URLSearchParams(location.search).get('lite');
+  if(q==='1')return true; if(q==='0')return false;
+  var saved=localStorage.getItem('coral-crafter-lite');
+  if(saved==='1')return true; if(saved==='0')return false;
+  return (navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+}catch(e){return false;}})();
+if(window.LITE)document.documentElement.classList.add('lite');
+window.toggleLite=function(){try{localStorage.setItem('coral-crafter-lite',window.LITE?'0':'1');}catch(e){}
+  var u=new URL(location.href); u.searchParams.delete('lite'); location.href=u.toString();};
+</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -85,6 +98,7 @@
       <button id="btnSave" class="btn primary" title="Salvar no navegador (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg><span class="lbl">Salvar</span></button>
       <button id="btnExport" class="btn ghost" title="Exportar WAV, MIDI, TXT, PNG ou JSON"><svg class="i"><use href="#i-download"/></svg><span class="lbl">Exportar</span></button>
       <button id="btnInstall" class="btn ok hidden" title="Instalar o app"><svg class="i"><use href="#i-download"/></svg><span class="lbl">Instalar</span></button>
+      <button id="liteBtn" class="icon-btn" title="Modo leve (celular fraco)" aria-label="Modo leve">⚡</button>
       <button id="btnHelp" class="icon-btn" aria-label="Ajuda e atalhos" title="Ajuda e atalhos"><svg class="i"><use href="#i-help"/></svg></button>
     </div>
   </header>

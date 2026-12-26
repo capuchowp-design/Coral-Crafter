@@ -53,11 +53,12 @@
     if (!live) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) throw new Error('Este navegador não suporta Web Audio API.');
-      const ctx = new AC({ latencyHint: 'interactive' });
-      const engine = new CC.Engine(ctx, { master: settings.master, reverb: settings.reverb, timbre: settings.timbre });
+      const ctx = new AC({ latencyHint: window.LITE ? 'playback' : 'interactive' });
+      const engine = new CC.Engine(ctx, { master: settings.master, reverb: settings.reverb, timbre: settings.timbre, lite: !!window.LITE });
       CC.applyVoiceLevels(engine, P.voices);
       live = { ctx, engine };
     }
+    if (window.LITE && settings.timbre === 'coral') CC.Samples.load();
     if (live.ctx.state === 'suspended') live.ctx.resume();
     return live;
   }
@@ -714,10 +715,11 @@
   }
 
   const playingCache = new Map();
-  let rafId = null;
+  let rafId = null, liteFrame = 0;
   function startFrameLoop() {
     if (rafId) return;
     const frame = () => {
+      if (window.LITE && transport.state === 'playing' && (++liteFrame % 2)) { rafId = requestAnimationFrame(frame); return; } // ~30 quadros/s
       const pos = transport.position();
       updatePlayhead(pos);
       if (settings.follow && transport.state === 'playing') {
@@ -1088,6 +1090,7 @@
     if (settings.timbre === 'synth') { el.textContent = 'Sintetizador formântico (leve, sem arquivos de áudio).'; return; }
     if (S.state === 'ready') el.textContent = 'Vozes reais de coro carregadas.';
     else if (S.state === 'error') el.textContent = 'Amostras indisponíveis: usando o sintetizador. Abra o app por um servidor (http/https), não direto do arquivo.';
+    else if (window.LITE && S.state !== 'loading') el.textContent = 'Modo leve: vozes de coro carregam ao tocar.';
     else el.textContent = 'Carregando vozes de coro… ' + Math.round(S.progress * 100) + '%';
   }
 
@@ -1116,7 +1119,7 @@
     setTool('note');
     setActiveVoice(settings.voice);
     CC.Samples.on(updateTimbreStatus);
-    if (settings.timbre === 'coral') CC.Samples.load();
+    if (settings.timbre === 'coral' && !window.LITE) CC.Samples.load(); // no leve, amostras só ao tocar (menos memória na abertura)
     updateTimbreStatus();
   }
 
@@ -1125,5 +1128,8 @@
     voiceChord, getLive,
   };
 
+  (function(){var b=document.getElementById('liteBtn');if(!b)return;
+  b.style.opacity=window.LITE?'1':'0.45'; b.title=window.LITE?'Modo leve ligado — tocar para desligar':'Modo leve desligado — tocar para ligar';
+  b.onclick=window.toggleLite;})();
   init();
 })();

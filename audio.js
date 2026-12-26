@@ -202,7 +202,7 @@
         } catch (e) { jobs = []; }
         total = Math.max(1, jobs.length);
         let idx = 0;
-        const workers = Array.from({ length: 4 }, async () => { while (idx < jobs.length) await run(...jobs[idx++]); });
+        const workers = Array.from({ length: (global.LITE ? 2 : 4) }, async () => { while (idx < jobs.length) await run(...jobs[idx++]); });
         await Promise.all(workers);
         this.state = jobs.length && failed <= jobs.length * 0.3 ? 'ready' : 'error';
         if (this.state === 'error') this._promise = null; // permite tentar de novo
@@ -268,6 +268,7 @@
       this.rand = mulberry32(opts.seed || 20261003);
       this.active = new Set();
       this.timbre = opts.timbre || 'coral'; // 'coral' (amostras) | 'synth' (formantes)
+      this.lite = !!opts.lite; // modo leve ao vivo: sem reverberação (exportação WAV não usa)
 
       this.master = ctx.createGain();
       this.master.gain.value = opts.master == null ? 0.8 : opts.master;
@@ -291,13 +292,15 @@
       this.dry = ctx.createGain();
       this.wet = ctx.createGain();
       this.reverbNode = ctx.createConvolver();
-      this.reverbNode.buffer = makeImpulse(ctx, 2.8, 2.4, this.rand);
+      if (!this.lite) this.reverbNode.buffer = makeImpulse(ctx, 2.8, 2.4, this.rand);
 
       this.bus.connect(this.dry);
       this.dry.connect(this.comp);
-      this.bus.connect(this.reverbNode);
-      this.reverbNode.connect(this.wet);
-      this.wet.connect(this.comp);
+      if (!this.lite) { // no leve o convolver nem entra no caminho do som
+        this.bus.connect(this.reverbNode);
+        this.reverbNode.connect(this.wet);
+        this.wet.connect(this.comp);
+      }
       this.comp.connect(this.limiter);
       this.limiter.connect(this.master);
       this.master.connect(ctx.destination);
@@ -328,6 +331,7 @@
     setMaster(v) { this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
 
     setReverb(v) {
+      if (this.lite) v = 0;
       const t = this.ctx.currentTime;
       this.wet.gain.setTargetAtTime(v * 1.1, t, 0.03);
       this.dry.gain.setTargetAtTime(1 - v * 0.3, t, 0.03);

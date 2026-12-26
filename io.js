@@ -269,7 +269,7 @@
     const rows = hi - lo + 1;
     const w1 = keyW + steps * stepW + pad * 2;
     const h1 = headH + rulerH + rows * rowH + pad * 2 + 22;
-    const scale = Math.min(2, 12000 / w1);
+    const scale = Math.min(window.LITE ? 1.5 : 2, 12000 / w1);
     const cv = document.createElement('canvas');
     cv.width = Math.round(w1 * scale);
     cv.height = Math.round(h1 * scale);

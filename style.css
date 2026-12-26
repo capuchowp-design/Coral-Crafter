@@ -1,4 +1,5 @@
 /* Coralcrafter – estilos (sem dependências externas) */
+html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}
 :root {
   --bg: #0a0c13;
   --panel: #111522;
